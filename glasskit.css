@@ -902,6 +902,8 @@
   --gl-dialog-glow-top:      color-mix(in srgb, #ffffff 22%, var(--gl-color-bg-mid));
   --gl-toggle-thumb-bg:      linear-gradient(to bottom, #ffffff 0%, #f0f0f0 100%);
   --gl-shadow-glow:          0 4px 16px rgba(0, 0, 0, 0.15);
+  /* Even blur(0px) makes fixed descendants relative to the filtered box. */
+  --gl-solid-backdrop:       none;
   --gl-blur:                 0px;
   --gl-blur-light:           0px;
   --gl-blur-soft:            0px;
@@ -1053,7 +1055,7 @@
    attributes of <html>.
 
    The declarations are those of the two solid blocks above, plus
-   --gl-blur-overlay. build-styles-js.mjs compares them and moves the block
+   the overlay overrides. build-styles-js.mjs compares them and moves the block
    into tokensCss behind the presets. */
 @media (prefers-reduced-transparency: reduce) {
   :root:not([data-surface="solid"], [data-surface="glass"]),
@@ -1083,6 +1085,7 @@
     --gl-dialog-glow-top:      color-mix(in srgb, #ffffff 22%, var(--gl-color-bg-mid)) !important;
     --gl-toggle-thumb-bg:      linear-gradient(to bottom, #ffffff 0%, #f0f0f0 100%) !important;
     --gl-shadow-glow:          0 4px 16px rgba(0, 0, 0, 0.15) !important;
+    --gl-solid-backdrop:       none !important;
     --gl-blur:                 0px !important;
     --gl-blur-light:           0px !important;
     --gl-blur-soft:            0px !important;
@@ -1128,6 +1131,7 @@
     --gl-float-hover-rim:      initial !important;
     --gl-tab-bar-selected-bg:  initial !important;
     --gl-blur-overlay:         0px !important;
+    --gl-reduced-overlay:      none !important;
   }
   :root:not([data-surface="solid"], [data-surface="glass"]) [data-theme="light"]:not([data-surface="solid"], [data-surface="solid"] *),
   [data-theme="light"]:not([data-surface="solid"], [data-surface="glass"], [data-surface="solid"] *, [data-surface="glass"] *),
@@ -1299,8 +1303,8 @@
   width: var(--gl-pill-size, 46px); height: var(--gl-pill-size, 46px);
   border-radius: var(--gl-radius-pill);
   background: var(--gl-surface-3);
-  backdrop-filter: blur(var(--gl-blur));
-  -webkit-backdrop-filter: blur(var(--gl-blur));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)));
   border: 1.5px solid var(--gl-border-strong);
   display: flex; align-items: center; justify-content: center;
   cursor: pointer;
@@ -1350,8 +1354,8 @@
   /* The glass at rest (since 1.48.0, section 1): it dims the page under it
      in the dark theme, and on other glass it lies under the shade. */
   background: linear-gradient(var(--gl-in-glass-shade, transparent) 0 0) color-mix(in srgb, var(--gl-surface-2) var(--gl-in-glass-white, 100%), transparent);
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
   border: 1.5px solid var(--gl-border-medium);
   border-radius: var(--gl-radius-card);
   padding: var(--gl-space-3xl) var(--gl-space-xl) var(--gl-space-2xl);
@@ -1371,8 +1375,8 @@
     color-mix(in srgb, var(--gl-card-glow-low) var(--gl-in-glass-white, 100%), transparent) 55%,
     color-mix(in srgb, var(--gl-card-glow-bottom) var(--gl-in-glass-white, 100%), transparent) 100%
   );
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
   box-shadow: var(--gl-in-glass-shadow, var(--gl-shadow-card), var(--gl-pane-edge, 0 0 transparent)), var(--gl-inset-strong), var(--gl-card-glow-edge, 0 0 transparent);
 }
 /* Marked by the page, on glass of another kind: the same tray as on
@@ -1486,8 +1490,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
   background: linear-gradient(to bottom,
     var(--gl-surface-milk-strong) 0%, var(--gl-surface-milk) 100%
   );
-  backdrop-filter: blur(var(--gl-blur));
-  -webkit-backdrop-filter: blur(var(--gl-blur));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)));
   border: 1.5px solid var(--gl-border-milk);
   color: var(--gl-color-text-on-light);
   box-shadow: var(--gl-shadow-btn), var(--gl-inset-milk);
@@ -1508,8 +1512,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
    1.42.0); the muted text read 3.6:1 on the brightest part of the page. */
 .glass-btn--tertiary {
   background: var(--gl-ctx-btn-tertiary-bg, var(--gl-surface-2));
-  backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
-  -webkit-backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)))));
   border: 1px solid var(--gl-border-subtle);
   color: var(--gl-ctx-control-text, var(--gl-color-control-text, var(--gl-color-text-muted)));
   box-shadow: var(--gl-in-glass-shadow, 0 4px 12px rgba(0,0,0,0.10), var(--gl-pane-edge, 0 0 transparent)), var(--gl-inset-subtle);
@@ -1532,8 +1536,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
    turned brown over the teal of the page. */
 .glass-btn--danger {
   background: linear-gradient(var(--gl-btn-danger-tint, var(--gl-color-error-surface)) 0 0), var(--gl-ctx-btn-tertiary-bg, var(--gl-surface-1));
-  backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
-  -webkit-backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)))));
   border: 1px solid var(--gl-btn-danger-border, var(--gl-color-error-border));
   color: var(--gl-btn-danger-color, var(--gl-ctx-error-text, var(--gl-color-error-on-glass, var(--gl-color-error-on-surface))));
   box-shadow: var(--gl-in-glass-shadow, 0 4px 12px rgba(0,0,0,0.10), var(--gl-pane-edge, 0 0 transparent)), var(--gl-inset-subtle);
@@ -1636,8 +1640,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
    ============================================================ */
 .glass-status {
   background: linear-gradient(var(--gl-in-glass-shade, transparent) 0 0) color-mix(in srgb, var(--gl-surface-1) var(--gl-in-glass-white, 100%), transparent);
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
   border: 1px solid var(--gl-border-subtle);
   border-radius: var(--gl-radius-btn);
   padding: var(--gl-space-md) var(--gl-space-lg);
@@ -1791,8 +1795,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
   width: 100%; height: var(--gl-control-height, 52px);
   padding: 0 var(--gl-control-padding-x, var(--gl-space-md));
   background: var(--gl-ctx-field-bg, var(--gl-surface-2));
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
   border: 1.5px solid var(--gl-border-medium);
   border-radius: var(--gl-radius-input);
   color: var(--gl-color-text);
@@ -1834,8 +1838,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
 .glass-input:focus {
   border-color: var(--gl-border-focus);
   background: var(--gl-ctx-field-bg, var(--gl-surface-3));
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
   box-shadow: var(--gl-shadow-focus), var(--gl-inset-medium), var(--gl-in-glass-shadow, var(--gl-pane-edge, 0 0 transparent));
 }
 
@@ -1958,8 +1962,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
   width: 100%; min-height: var(--gl-textarea-min-height, 120px);
   padding: var(--gl-space-md) var(--gl-control-padding-x, var(--gl-space-md));
   background: var(--gl-ctx-field-bg, var(--gl-surface-2));
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
   border: 1.5px solid var(--gl-border-medium);
   border-radius: var(--gl-radius-input);
   color: var(--gl-color-text);
@@ -1980,8 +1984,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
 .glass-textarea:focus {
   border-color: var(--gl-border-focus);
   background: var(--gl-ctx-field-bg, var(--gl-surface-3));
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
   box-shadow: var(--gl-shadow-focus), var(--gl-inset-medium), var(--gl-in-glass-shadow, var(--gl-pane-edge, 0 0 transparent));
 }
 /* Actions inside the box (since 1.42.0): a send button at the bottom end
@@ -2023,8 +2027,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
   border-radius: var(--gl-radius-xs);
   /* A well, and the control text: muted text read 3.1:1 on the field. */
   background: var(--gl-ctx-badge-bg, var(--gl-dialog-well, var(--gl-surface-3)));
-  backdrop-filter: blur(var(--gl-blur-soft));
-  -webkit-backdrop-filter: blur(var(--gl-blur-soft));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-soft)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-soft)));
   color: var(--gl-ctx-control-text, var(--gl-color-control-text, var(--gl-color-text-muted)));
   font-size: var(--gl-font-size-sm); line-height: 1.4;
   pointer-events: none;
@@ -2049,8 +2053,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
   width: 100%; height: var(--gl-control-height, 52px);
   padding: 0 var(--gl-space-3xl) 0 var(--gl-control-padding-x, var(--gl-space-md));
   background: var(--gl-ctx-field-bg, var(--gl-surface-2));
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
   border: 1.5px solid var(--gl-border-medium);
   border-radius: var(--gl-radius-input);
   color: var(--gl-color-text);
@@ -2174,8 +2178,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
   /* --gl-toggle-track-bg and -checked (since 1.25.0): a stronger track for
      a page without glass, where the surface can be hard to see. */
   background: var(--gl-toggle-track-bg, var(--gl-surface-2));
-  backdrop-filter: blur(var(--gl-blur-soft));
-  -webkit-backdrop-filter: blur(var(--gl-blur-soft));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-soft)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-soft)));
   border: 1.5px solid var(--gl-border-medium);
   border-radius: var(--gl-radius-full);
   transition: var(--gl-transition);
@@ -2267,8 +2271,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
   width: var(--gl-check-size, 24px); height: var(--gl-check-size, 24px);
   border-radius: var(--gl-radius-xs);
   background: var(--gl-surface-2);
-  backdrop-filter: blur(var(--gl-blur-soft));
-  -webkit-backdrop-filter: blur(var(--gl-blur-soft));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-soft)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-soft)));
   border: 1.5px solid var(--gl-border-medium);
   display: flex; align-items: center; justify-content: center;
   transition: var(--gl-transition);
@@ -2398,7 +2402,7 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
   width: var(--gl-check-size, 24px); height: var(--gl-check-size, 24px);
   border-radius: var(--gl-radius-pill);
   background: var(--gl-radio-bg, var(--gl-surface-2));
-  backdrop-filter: blur(var(--gl-blur-soft));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-soft)));
   border: var(--gl-radio-border, 1.5px solid var(--gl-border-medium));
   display: flex; align-items: center; justify-content: center;
   transition: var(--gl-transition);
@@ -2724,8 +2728,8 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
 .glass-modal-overlay {
   position: fixed; inset: 0;
   background: var(--gl-surface-overlay);
-  backdrop-filter: blur(var(--gl-blur-overlay, var(--gl-blur-soft)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-overlay, var(--gl-blur-soft)));
+  backdrop-filter: var(--gl-reduced-overlay, blur(var(--gl-blur-overlay, var(--gl-blur-soft))));
+  -webkit-backdrop-filter: var(--gl-reduced-overlay, blur(var(--gl-blur-overlay, var(--gl-blur-soft))));
   display: flex; align-items: center; justify-content: center;
   /* Clear of the safe areas (since 1.51.0): a tall dialog began under the
      status bar of a web app on the home screen. The larger of the two ends
@@ -2770,8 +2774,8 @@ dialog.glass-modal-overlay::backdrop { background: transparent; }
   background: var(--gl-modal-bg, linear-gradient(to bottom,
     var(--gl-dialog-glow-top, var(--gl-card-glow-top)) 0%, var(--gl-card-glow-bottom) 100%
   ));
-  backdrop-filter: blur(var(--gl-blur-heavy));
-  -webkit-backdrop-filter: blur(var(--gl-blur-heavy));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-heavy)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-heavy)));
   border: 1.5px solid var(--gl-border-medium);
   border-radius: var(--gl-radius-card);
   overflow: hidden;
@@ -3054,8 +3058,8 @@ dialog.glass-modal-overlay::backdrop { background: transparent; }
   background: var(--gl-toast-bg, var(--gl-float-sheen, linear-gradient(to bottom,
     var(--gl-surface-4) 0%, var(--gl-surface-2) 100%
   )), var(--gl-toast-ground, var(--gl-float-bed)));
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
   border: 1px solid var(--gl-float-border, var(--gl-border-medium));
   border-radius: var(--gl-radius-btn);
   display: flex; align-items: center; gap: var(--gl-space-sm);
@@ -3202,8 +3206,8 @@ dialog.glass-modal-overlay::backdrop { background: transparent; }
   background: var(--gl-float-sheen-deep, linear-gradient(to bottom,
     var(--gl-surface-3) 0%, var(--gl-surface-1) 100%
   )), var(--gl-bar-ground);
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim-deep, brightness(1));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim-deep, brightness(1));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim-deep, brightness(1)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim-deep, brightness(1)));
   border-top: 1px solid var(--gl-border-subtle);
   display: flex; justify-content: space-around;
   /* The items sit in the middle of the room the home indicator leaves.
@@ -3401,8 +3405,8 @@ dialog.glass-modal-overlay::backdrop { background: transparent; }
   background: var(--gl-float-sheen, linear-gradient(to bottom,
     var(--gl-surface-3) 0%, var(--gl-surface-1) 100%
   )), var(--gl-bar-ground);
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
   box-shadow:
     0 8px 32px rgba(0,0,0,0.18),
     0 2px 8px rgba(0,0,0,0.08),
@@ -3462,8 +3466,8 @@ dialog.glass-modal-overlay::backdrop { background: transparent; }
   background: var(--gl-float-sheen, linear-gradient(to bottom,
     var(--gl-surface-3) 0%, var(--gl-surface-1) 100%
   )), var(--gl-ctx-accessory-ground, var(--gl-tab-bar-ground, var(--gl-float-bed)));
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
   border: 1px solid var(--gl-float-border, var(--gl-border-subtle));
   box-shadow:
     0 8px 32px rgba(0,0,0,0.18),
@@ -3605,8 +3609,8 @@ dialog.glass-modal-overlay::backdrop { background: transparent; }
     0 4px 14px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.12),
     inset 0 0 0 1px var(--gl-border-subtle),
     var(--gl-inset-strong);
-  backdrop-filter: blur(var(--gl-blur-light)) saturate(var(--gl-droplet-saturate, 1.6));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) saturate(var(--gl-droplet-saturate, 1.6));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) saturate(var(--gl-droplet-saturate, 1.6)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) saturate(var(--gl-droplet-saturate, 1.6)));
   pointer-events: none;
   transition:
     transform var(--gl-droplet-settle-duration, 0.55s) var(--gl-droplet-settle-easing, cubic-bezier(0.34, 1.8, 0.5, 1)),
@@ -3635,8 +3639,8 @@ dialog.glass-modal-overlay::backdrop { background: transparent; }
   /* On glass without a filter of its own (since 1.50.0), as a badge: it sees
      no more than the pane it lies on, and Chromium drew the white of that a
      second time through it, in a dialog down to 4.3:1 for the label. */
-  backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) saturate(var(--gl-droplet-saturate, 1.6)));
-  -webkit-backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) saturate(var(--gl-droplet-saturate, 1.6)));
+  backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) saturate(var(--gl-droplet-saturate, 1.6))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) saturate(var(--gl-droplet-saturate, 1.6))));
   background:
     var(--gl-gloss-segmented, var(--gl-gloss-droplet, none)),
     var(--gl-segmented-active-bg, var(--gl-ctx-segmented-active-bg, linear-gradient(to bottom, var(--gl-segmented-raised, var(--gl-surface-5)) 0%, var(--gl-surface-3) 100%)));
@@ -3795,8 +3799,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   background:
     linear-gradient(to bottom, color-mix(in srgb, var(--gl-surface-3) var(--gl-in-glass-white, 100%), transparent) 0%, color-mix(in srgb, var(--gl-surface-1) var(--gl-in-glass-white, 100%), transparent) 100%),
     linear-gradient(var(--gl-in-glass-shade, transparent) 0 0), var(--gl-bar-ground);
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
   box-shadow: var(--gl-in-glass-shadow, var(--gl-pane-edge, 0 0 transparent)), var(--gl-inset-subtle);
 }
 .glass-tab-bar.glass-tab-bar--vertical {
@@ -4048,8 +4052,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
 
 .glass-accordion__item {
   background: linear-gradient(var(--gl-in-glass-shade, transparent) 0 0) color-mix(in srgb, var(--gl-surface-2) var(--gl-in-glass-white, 100%), transparent);
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
   border: 1px solid var(--gl-border-subtle);
   border-radius: var(--gl-radius-btn);
   overflow: hidden;
@@ -4059,8 +4063,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
 
 .glass-accordion__item.is-open {
   background-color: color-mix(in srgb, var(--gl-surface-3) var(--gl-in-glass-white, 100%), transparent);
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
   border-color: var(--gl-border-medium);
   box-shadow: var(--gl-in-glass-shadow, 0 4px 16px rgba(0,0,0,0.10), var(--gl-pane-edge, 0 0 transparent)), var(--gl-inset-medium);
 }
@@ -4160,8 +4164,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   /* No blur of its own on the glass of a modal or a sheet (since 1.35.0):
      the dialog blurs already, and Chromium counted its glow twice beneath
      a nested backdrop filter — a chip there came out 2.9:1 for white. */
-  backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-soft)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
-  -webkit-backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-soft)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-soft)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-soft)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)))));
   border: 1px solid var(--gl-border-subtle);
   border-radius: var(--gl-radius-full);
   font-size: var(--gl-font-size-xs);
@@ -4330,8 +4334,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
      that dims (since 1.50.0, #60): white on the white of a card, the initials
      read 3.8:1 in the dark theme. */
   background: var(--gl-ctx-badge-bg, var(--gl-surface-3));
-  backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-soft)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
-  -webkit-backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-soft)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
+  backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-soft)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-soft)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)))));
   border: 1.5px solid var(--gl-border-strong);
   display: flex; align-items: center; justify-content: center;
   overflow: hidden;
@@ -4359,8 +4363,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   width: var(--gl-pill-size, 46px); height: var(--gl-pill-size, 46px);
   border-radius: var(--gl-radius-pill);
   background: var(--gl-surface-3);
-  backdrop-filter: blur(var(--gl-blur));
-  -webkit-backdrop-filter: blur(var(--gl-blur));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)));
   border: 1.5px solid var(--gl-border-strong);
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; transition: var(--gl-transition);
@@ -4412,8 +4416,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   min-width: 220px;
   padding: var(--gl-space-sm);
   background: var(--gl-float-sheen-deep, linear-gradient(var(--gl-surface-3), var(--gl-surface-3))), var(--gl-float-bed);
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim-deep, brightness(1));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim-deep, brightness(1));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim-deep, brightness(1)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim-deep, brightness(1)));
   border: 1px solid var(--gl-float-border, var(--gl-border-medium));
   border-radius: var(--gl-radius-card);
   box-shadow: var(--gl-shadow-card), var(--gl-float-rim, var(--gl-inset-strong));
@@ -4503,8 +4507,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   border-radius: var(--gl-radius-sm);
   /* The menu's glass (16b); solid, the page's middle background. */
   background: var(--gl-tooltip-bg, var(--gl-float-sheen, linear-gradient(var(--gl-color-bg-mid), var(--gl-color-bg-mid))), var(--gl-float-bed));
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
   box-shadow: var(--gl-shadow-card), var(--gl-float-rim-flat, var(--gl-inset-strong));
   color: var(--gl-tooltip-color, var(--gl-color-text));
   font-family: var(--gl-font-family);
@@ -4549,8 +4553,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   overflow-y: auto; overscroll-behavior: contain;
   padding: 6px;
   background: var(--gl-float-sheen, linear-gradient(var(--gl-surface-3), var(--gl-surface-3))), var(--gl-float-bed);
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
   border: 1px solid var(--gl-float-border, var(--gl-border-medium));
   border-radius: var(--gl-radius-card);
   box-shadow: var(--gl-shadow-card), var(--gl-float-rim, var(--gl-inset-strong));
@@ -4683,8 +4687,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
    ============================================================ */
 .glass-list {
   background: linear-gradient(var(--gl-in-glass-shade, transparent) 0 0) color-mix(in srgb, var(--gl-surface-1) var(--gl-in-glass-white, 100%), transparent);
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
   border: 1px solid var(--gl-border-subtle);
   border-radius: var(--gl-radius-btn);
   box-shadow: var(--gl-in-glass-shadow, 0 4px 12px rgba(0,0,0,0.08), var(--gl-pane-edge, 0 0 transparent)), var(--gl-inset-subtle);
@@ -5128,8 +5132,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   padding: var(--gl-space-md);
   border-radius: var(--gl-radius-btn);
   background: linear-gradient(var(--gl-in-glass-shade, transparent) 0 0) color-mix(in srgb, var(--gl-surface-1) var(--gl-in-glass-white, 100%), transparent);
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
   border: 1px solid var(--gl-border-subtle);
   box-shadow: var(--gl-in-glass-shadow, 0 4px 12px rgba(0,0,0,0.08), var(--gl-pane-edge, 0 0 transparent)), var(--gl-inset-subtle);
 }
@@ -5177,8 +5181,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
 .glass-list__item--card {
   border-radius: var(--gl-radius-btn);
   background: linear-gradient(var(--gl-in-glass-shade, transparent) 0 0) color-mix(in srgb, var(--gl-surface-1) var(--gl-in-glass-white, 100%), transparent);
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
   border: 1px solid var(--gl-border-subtle);
   box-shadow: var(--gl-in-glass-shadow, 0 4px 12px rgba(0,0,0,0.08), var(--gl-pane-edge, 0 0 transparent)), var(--gl-inset-subtle);
 }
@@ -5510,8 +5514,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   border: 1px solid var(--gl-float-border, var(--gl-border-medium));
   border-radius: var(--gl-radius-sm);
   background: var(--gl-float-sheen, linear-gradient(var(--gl-surface-4), var(--gl-surface-4))), var(--gl-float-bed);
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim, brightness(1));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-float-dim, brightness(1)));
   box-shadow: 0 12px 32px rgba(0,0,0,0.28), 0 2px 8px rgba(0,0,0,0.14), var(--gl-float-rim-flat, var(--gl-inset-strong));
   color: var(--gl-color-text);
   font-family: var(--gl-font-family); font-size: var(--gl-font-size-sm);
@@ -5623,8 +5627,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   border-radius: var(--gl-swipe-radius, var(--gl-swipe-auto-radius));
   background: linear-gradient(var(--gl-swipe-tint) 0 0), var(--gl-ctx-state-scrim, var(--gl-float-well, var(--gl-state-scrim)));
-  backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
-  -webkit-backdrop-filter: var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, var(--gl-ctx-control-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)))));
   /* The edge is a shadow: a border keeps 2px while the field is closed. */
   box-shadow: inset 0 0 0 1px var(--gl-swipe-rim), var(--gl-inset-subtle);
   color: var(--gl-swipe-ink);
@@ -5865,8 +5869,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   border-bottom: 0;
   box-shadow: inset 0 -1px 0 var(--gl-border-medium);
   background: var(--gl-table-header-bg, color-mix(in srgb, var(--gl-color-bg-mid) var(--gl-ground-opacity, 94%), transparent));
-  backdrop-filter: blur(var(--gl-blur-light));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)));
 }
 
 /* The two columns that stay while the others pass under them lie at level
@@ -5925,8 +5929,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   border-top: 0;
   box-shadow: inset 0 1px 0 var(--gl-border-medium);
   background: var(--gl-table-foot-bg, var(--gl-table-header-bg, color-mix(in srgb, var(--gl-color-bg-mid) var(--gl-ground-opacity, 94%), transparent)));
-  backdrop-filter: blur(var(--gl-blur-light));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)));
 }
 .glass-table--sticky-foot.glass-table--sticky-first tfoot :is(td, th):is(:first-child, .glass-table__select + *) { z-index: 3; }
 .glass-table--sticky-foot.glass-table--sticky-first.glass-table--scrolls tfoot :is(td, th):is(:first-child, .glass-table__select + *) {
@@ -6496,8 +6500,8 @@ a.glass-tab-bar__item { text-decoration: none; color: inherit; }
   display: flex; align-items: flex-end; justify-content: center;
   background: var(--gl-surface-overlay);
   /* Like the modal's dimmer: --gl-blur-overlay where set (1.25.0). */
-  backdrop-filter: blur(var(--gl-blur-overlay, var(--gl-blur-soft)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-overlay, var(--gl-blur-soft)));
+  backdrop-filter: var(--gl-reduced-overlay, blur(var(--gl-blur-overlay, var(--gl-blur-soft))));
+  -webkit-backdrop-filter: var(--gl-reduced-overlay, blur(var(--gl-blur-overlay, var(--gl-blur-soft))));
   font-family: var(--gl-font-family);
   -webkit-font-smoothing: antialiased;
   opacity: 0;
@@ -6538,8 +6542,8 @@ dialog.glass-sheet-overlay::backdrop { background: transparent; }
   background: var(--gl-sheet-bg, linear-gradient(to bottom,
     var(--gl-dialog-glow-top, var(--gl-card-glow-top)) 0%, var(--gl-card-glow-bottom) 100%
   ));
-  backdrop-filter: blur(var(--gl-blur-heavy));
-  -webkit-backdrop-filter: blur(var(--gl-blur-heavy));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-heavy)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-heavy)));
   color: var(--gl-color-text);
   border: 1.5px solid var(--gl-border-medium);
   border-radius: var(--gl-radius-card) var(--gl-radius-card) 0 0;
@@ -6560,8 +6564,8 @@ dialog.glass-sheet-overlay::backdrop { background: transparent; }
     color-mix(in srgb, var(--gl-sheet-glow-top, var(--gl-dialog-glow-top, var(--gl-card-glow-top))) var(--gl-in-glass-white, 100%), transparent) 0%,
     color-mix(in srgb, var(--gl-card-glow-bottom) var(--gl-in-glass-white, 100%), transparent) 100%
   ));
-  backdrop-filter: blur(var(--gl-blur-heavy)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-heavy)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-heavy)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-heavy)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
 }
 
 /* Controls on the glass of a modal or a sheet (since 1.35.0), and of a
@@ -6761,8 +6765,7 @@ dialog.glass-sheet-overlay::backdrop { background: transparent; }
   margin: calc(-1 * var(--gl-space-2xs)); padding: var(--gl-space-2xs);
 }
 /* The body holds what is positioned in it (since 1.44.4). The panel is a
-   containing block — the sheet through its backdrop-filter, the modal
-   through position — and the body was not: a visually hidden text, 1px
+   containing block on glass, and the body was not: a visually hidden text, 1px
    and absolutely positioned (a field's name with label-hidden, the live
    region of a control), stood against the panel at its place in the
    body's content. Far down a long form it gave the panel a scroll range of
@@ -6789,8 +6792,8 @@ dialog.glass-sheet-overlay::backdrop { background: transparent; }
   background: var(--gl-sheet-bg, var(--gl-float-sheen-deep, linear-gradient(to bottom,
     var(--gl-dialog-glow-top, var(--gl-card-glow-top)) 0%, var(--gl-card-glow-bottom) 100%
   )), var(--gl-float-bed));
-  backdrop-filter: blur(var(--gl-blur-heavy)) var(--gl-float-dim-deep, brightness(1));
-  -webkit-backdrop-filter: blur(var(--gl-blur-heavy)) var(--gl-float-dim-deep, brightness(1));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-heavy)) var(--gl-float-dim-deep, brightness(1)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-heavy)) var(--gl-float-dim-deep, brightness(1)));
 }
 /* Inside a pane (since 1.42.0): --contained places a modeless overlay
    against its nearest positioned ancestor instead of the window, and the
@@ -7904,8 +7907,8 @@ button.glass-distribution__row:focus-visible { box-shadow: inset 0 0 0 2px var(-
      glass. On --gl-surface-1 the day numbers read 2.9:1 on a card on a
      card, the muted lines 2.8:1. Light mode has no well: --gl-surface-1. */
   background: var(--gl-month-bg, var(--gl-in-glass-well, var(--gl-dialog-well, var(--gl-surface-1))));
-  backdrop-filter: blur(var(--gl-blur-light));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)));
   border: 1px solid var(--gl-border-subtle);
   border-radius: var(--gl-radius-card);
   box-shadow: 0 4px 12px rgba(0,0,0,0.08), var(--gl-inset-subtle);
@@ -8233,14 +8236,15 @@ button.glass-distribution__row:focus-visible { box-shadow: inset 0 0 0 2px var(-
    in glass (--gl-in-glass-scrim, section 31) lies under the gradient there,
    white: a pane on glass is brighter, as glass on glass is. */
 .glass-split__pane {
+  position: relative; /* Hold contained sheets even without a backdrop filter. */
   display: flex; flex-direction: column;
   min-width: 0; min-height: 0;
   background:
     linear-gradient(to bottom, color-mix(in srgb, var(--gl-surface-2) var(--gl-in-glass-white, 100%), transparent) 0%, color-mix(in srgb, var(--gl-surface-1) var(--gl-in-glass-white, 100%), transparent) 100%),
     linear-gradient(var(--gl-in-glass-shade, var(--gl-in-glass-scrim, transparent)) 0 0),
     var(--gl-split-scrim, transparent);
-  backdrop-filter: blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur)) var(--gl-in-glass-dim, var(--gl-pane-dim, brightness(1))));
   border: 1px solid var(--gl-border-subtle);
   border-radius: var(--gl-radius-card);
   box-shadow: var(--gl-in-glass-shadow, var(--gl-shadow-card), var(--gl-pane-edge, 0 0 transparent)), var(--gl-inset-subtle);
@@ -8269,7 +8273,7 @@ button.glass-distribution__row:focus-visible { box-shadow: inset 0 0 0 2px var(-
 }
 /* The body has no position on purpose, unlike a sheet's and a modal's: a
    contained sheet in it (section 31) stands against the pane, a containing
-   block through its backdrop-filter, and stays in view while the body
+   block through its position, and stays in view while the body
    scrolls. Toggle, checkbox and radio hold their inputs themselves.
    No overscroll-behavior: contain on it, on the list of the rail, a table with
    a sticky head, a sidebar and a chip field (since 1.50.0, #65). They lie in
@@ -8407,8 +8411,8 @@ button.glass-distribution__row:focus-visible { box-shadow: inset 0 0 0 2px var(-
 .glass-chip-field:is(:focus-within, .is-focused) {
   border-color: var(--gl-border-focus);
   background: var(--gl-ctx-field-bg, var(--gl-surface-3));
-  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1)));
+  backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
+  -webkit-backdrop-filter: var(--gl-solid-backdrop, blur(var(--gl-blur-light)) var(--gl-in-glass-dim, var(--gl-pane-dim-deep, brightness(1))));
   box-shadow: var(--gl-shadow-focus), var(--gl-inset-medium), var(--gl-in-glass-shadow, var(--gl-pane-edge, 0 0 transparent));
 }
 /* The error ring of .glass-input--error, for the field's box. */

@@ -2346,6 +2346,7 @@ during development. Version 1.3 is the first public open-source release.
 ### Fixed
 
 - Progress bars retain a visible fill in forced colours when the browser removes gradients.
+- Fixed children stay relative to the viewport on solid, tint and reduced-transparency surfaces, including swipe actions. Contained sheets stay anchored to their split panes.
 
 > Planned additions for future versions:
 

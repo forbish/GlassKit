@@ -93,7 +93,7 @@ function declarations(from) {
   const reduced = css.indexOf(REDUCED) + REDUCED.length;
   const [, darkEnd] = blockRange(css, css.indexOf('{', reduced));
   const pairs = [
-    ['dark', declarations(css.indexOf(SOLID_DARK)).concat('--gl-blur-overlay:0px'), declarations(reduced)],
+    ['dark', declarations(css.indexOf(SOLID_DARK)).concat('--gl-blur-overlay:0px', '--gl-reduced-overlay:none'), declarations(reduced)],
     ['light', declarations(css.indexOf(SOLID_LIGHT)), declarations(darkEnd)],
   ];
   for (const [theme, solid, less] of pairs) {
@@ -116,7 +116,16 @@ componentsCss += css.slice(cursor);
 // ---- Guard rails ----------------------------------------------------------
 // A silently wrong split would ship components without styling or tokens that
 // cannot be branded, so fail the build instead.
+// A zero-radius filter still establishes a containing block for fixed children.
+// Check both spellings in the shipped CSS, including controls and pseudo-elements.
+for (const [, value] of componentsCss.matchAll(/(?:^|[;{])(?:-webkit-)?backdrop-filter:([^;}]+)/g)) {
+  if (!value.includes('blur(')) continue;
+  const token = value.includes('--gl-blur-overlay') ? '--gl-reduced-overlay' : '--gl-solid-backdrop';
+  if (!value.startsWith('var(' + token + ',')) throw new Error('Missing solid fallback: ' + value);
+}
+
 const checks = [
+  [tokensCss.includes('--gl-solid-backdrop:none'), 'solid surfaces must disable backdrop filters'],
   [tokensCss.includes('--gl-color-primary:'), 'tokensCss is missing --gl-color-primary'],
   [tokensCss.includes('--gl-state-scrim:'), 'tokensCss is missing --gl-state-scrim'],
   [tokensCss.includes('--gl-control-height:40px'), 'tokensCss is missing the compact density preset'],
