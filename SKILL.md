@@ -1443,7 +1443,9 @@ The chevron is the token `--gl-select-chevron` — an SVG `url(…)` in each the
 
 **A placeholder (since 1.37.0)** is the native pattern: a first option with an empty value, `disabled` and `hidden`, `selected` while nothing is chosen. It cannot be picked, `required` keeps the form from submitting while it shows, and the field says it in the placeholder colour (`--gl-placeholder`), as an input does. **Do not** use a first real option such as "Please select…" for "nothing chosen": picking the option already shown changes nothing, so it cannot be chosen. In GlassKit Elements: `placeholder` on `<glk-select>`.
 
-While a choice is being saved: `aria-busy="true"` and a `.glass-input-wrap` around the select, which draws the ring in the chevron's place (3.48).
+The placeholder can immediately follow the select's optional `<button>`. GlassKit keeps the native picker by default. If a page opts into `appearance: base-select` on the select and its `::picker(select)`, the theme chevron replaces `::picker-icon`. In WebKit 27.2, static `<selectedcontent>` can be empty at first when the selected placeholder is disabled and hidden, even without GlassKit. Omit the optional button if you need the browser to supply the label.
+
+In forced colours, the browser draws its own arrow so it stays visible against the system's field colour. While a choice is being saved, `aria-busy="true"` and a `.glass-input-wrap` around the select put the ring in the arrow's place in either mode (3.48).
 
 ```html
 <select class="glass-select" required>

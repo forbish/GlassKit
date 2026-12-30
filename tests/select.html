@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Select arrows and placeholders</title>
+<link rel="stylesheet" href="../glasskit.css">
+<style>
+  main { display: grid; gap: 12px; padding: 16px; }
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    @media (forced-colors: none) {
+      #custom, #custom::picker(select) { appearance: base-select; }
+    }
+  }
+</style>
+<body>
+<main class="glass-bg">
+  <button class="glass-btn" id="theme" type="button">Switch theme</button>
+  <p>Try both themes and forced colours. Each field should have one arrow, except the busy field with its ring.</p>
+  <p>Tab to each field, open the picker and press Escape before moving. The value should stay put.
+    Open it again, use the arrow keys and confirm a choice. Check the label against the selected option.</p>
+  <label>Native
+    <select class="glass-select" id="native" required>
+      <option value="" disabled hidden selected>Choose a kind…</option>
+      <option>Insurance</option>
+      <option>Travel</option>
+    </select>
+  </label>
+  <label>Customisable when supported
+    <select class="glass-select" id="custom" required>
+      <button type="button"><selectedcontent></selectedcontent></button>
+      <option value="" disabled hidden selected>Choose a kind…</option>
+      <option>Insurance</option>
+      <option>Travel</option>
+    </select>
+  </label>
+  <select class="glass-select" id="value" aria-label="Right to left" dir="rtl"><option>Travel</option></select>
+  <div class="glass-input-wrap">
+    <select class="glass-select" aria-label="Busy" aria-busy="true" aria-disabled="true"><option>Saving</option></select>
+  </div>
+  <output></output>
+</main>
+<script>
+  const root = document.documentElement;
+  const forced = matchMedia('(forced-colors: active)');
+  const custom = document.getElementById('custom');
+  const enhanced = CSS.supports('(appearance: base-select) and selector(::picker(select))');
+  const value = document.getElementById('value');
+
+  async function check() {
+    // Read both theme colours when their transitions finish.
+    const transitions = document.getAnimations().filter(a => a.transitionProperty === 'color');
+    await Promise.allSettled(transitions.map(a => a.finished));
+    const failures = [];
+    const output = document.querySelector('output');
+    for (const field of document.querySelectorAll('select')) {
+      const busy = field.hasAttribute('aria-busy');
+      const { appearance, backgroundImage, color } = getComputedStyle(field);
+      const optIn = field === custom && enhanced && !forced.matches;
+      const expected = forced.matches && !busy ? 'auto' : optIn ? 'base-select' : 'none';
+      if (appearance !== expected || (backgroundImage === 'none') !== (forced.matches || busy))
+        failures.push(field.id || 'busy');
+      if (optIn && getComputedStyle(field, '::picker-icon').display !== 'none') failures.push('second arrow');
+      const placeholder = color !== getComputedStyle(value).color;
+      if (!forced.matches && field.required && field.validity.valueMissing !== placeholder)
+        failures.push(field.id + ' placeholder colour');
+    }
+    if (getComputedStyle(document.querySelector('.glass-input-wrap'), '::after').content === 'none') failures.push('ring');
+    const label = custom.querySelector('selectedcontent');
+    const blank = enhanced && !forced.matches && !label?.textContent;
+    if (enhanced && !forced.matches && !blank && label.textContent !== custom.selectedOptions[0].textContent)
+      failures.push('selected label');
+    output.textContent = failures.length ? 'Failed on ' + failures.join(', ') :
+      blank ? 'Empty selectedcontent (also observed without GlassKit in WebKit 27.2)' : 'Passed';
+  }
+
+  document.getElementById('theme').onclick = () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    check();
+  };
+  document.addEventListener('change', check);
+  forced.addEventListener('change', check);
+  check();
+</script>
+</body>
+</html>
