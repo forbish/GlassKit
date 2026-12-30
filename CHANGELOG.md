@@ -2339,6 +2339,10 @@ during development. Version 1.3 is the first public open-source release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Progress bars retain a visible fill in forced colours when the browser removes gradients.
+
 > Planned additions for future versions:
 
 - [ ] Additional themes (Purple, Midnight, Sand)

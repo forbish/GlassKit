@@ -8906,6 +8906,14 @@ svg.glass-icon--fill,
    The rows go inside, where the accordion, the list and the menu clip what
    lies outside them. What marks its focus with an outline needs nothing. */
 @media (forced-colors: active) {
+  /* Forced colours remove the gradient that carries the progress value. */
+  .glass-progress__track > .glass-progress__fill {
+    forced-color-adjust: none;
+    background: Highlight;
+    box-shadow: none;
+  }
+  .glass-progress__fill::after { display: none; }
+
   /* What floats (16b) lies on the system's ground: its sheen goes with the
      forced colours, and nothing is left there to read on (since 1.46.0). */
   :is(.glass-toast, .glass-tab-bar, .glass-tab-bar__accessory, .glass-popover, .glass-tooltip, .glass-menu,
