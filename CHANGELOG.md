@@ -2339,6 +2339,10 @@ during development. Version 1.3 is the first public open-source release.
 
 ## [Unreleased]
 
+### Added
+
+- `.glass-card--overflow-visible` lets focus rings and inline menus extend beyond glow cards. Glow cards still clip their contents by default.
+
 > Planned additions for future versions:
 
 - [ ] Additional themes (Purple, Midnight, Sand)

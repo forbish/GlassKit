@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Glow card overflow</title>
+<link rel="stylesheet" href="../glasskit.css">
+<style>
+  .glass-card { width: 180px; margin: 32px 32px 60px; padding: 0; }
+  button { display: block; width: 100%; height: 44px; }
+  button:focus { outline: 3px solid red; outline-offset: 2px; }
+  .ring-probe { position: absolute; top: -4px; left: 50%; width: 2px; height: 2px; }
+  .glass-menu-example { position: absolute; top: calc(100% + 6px); left: 0; }
+</style>
+<body class="glass-bg">
+<div class="glass-card glass-card--glow">
+  <span class="ring-probe"></span>
+  <button>Actions</button>
+  <button class="glass-menu-example">Edit</button>
+</div>
+<output></output>
+<script>
+  const card = document.querySelector('.glass-card')
+  const [trigger, item] = card.querySelectorAll('button')
+  trigger.focus()
+  function check(overflow) {
+    const { left, top } = item.getBoundingClientRect()
+    // Outlines have no hit area. Probe a point 3px above the focused button.
+    const box = trigger.getBoundingClientRect()
+    const ring = document.elementFromPoint(box.left + box.width / 2 + 1, box.top - 3)
+    if (getComputedStyle(trigger).outlineWidth !== '3px' ||
+        ring.matches('.ring-probe') !== (overflow === 'visible'))
+      throw Error('Unexpected focus ring clearance')
+    const hit = document.elementFromPoint(left + 10, top + 10)
+    if (getComputedStyle(card).overflow !== overflow ||
+        (hit === item) !== (overflow === 'visible') ||
+        document.activeElement !== trigger) throw Error('Expected overflow: ' + overflow)
+  }
+  check('hidden')
+  card.classList.add('glass-card--overflow-visible')
+  check('visible')
+  document.querySelector('output').textContent = 'Pass. The red focus ring should extend past the card.'
+</script>

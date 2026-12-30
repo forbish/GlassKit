@@ -897,6 +897,7 @@ Glassmorphism container for content. Optionally with glow effect (frosted glass 
 |---|---|
 | `.glass-card` | Base glass container (border-radius: 24px) |
 | `.glass-card--glow` | Frosted glass gradient with light streak effect |
+| `.glass-card--overflow-visible` | Let focus rings and inline menus extend beyond a glow card. This also lets artwork spill past rounded corners. Ancestor clipping and stacking order still apply. |
 | `.glass-card__icon` | Centered icon wrapper (SVG, 48×48px) |
 | `.glass-card__text` | Description text (muted) |
 | `.glass-card--nested` | A card on glass that the markup does not show — in a pane of other glass, or in another shadow root (since 1.42.0) |
