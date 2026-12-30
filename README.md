@@ -564,6 +564,8 @@ A page with a background of its own — a brand colour, a photo, a pattern — t
 [data-surface='tint'] { --gl-color-bg-mid: #5c1310; }   /* panels in a dark red */
 ```
 
+Solid and tint surfaces set `backdrop-filter` to `none` so fixed descendants can stay relative to the viewport. Position a container explicitly if it needs to anchor an overlay. The automatic solid fallback also removes the filter from dialog dimmers.
+
 Both presets set the blur tokens to 0 but leave `--gl-blur-overlay` alone: set it to keep a blurred dimmer behind dialogs.
 
 **Reduced transparency (since 1.45.0).** Whoever asked the system for less transparency (macOS "Reduce transparency", Windows "Transparency effects" off) gets the solid surfaces by itself, on every page and in both themes, as animations stop under `prefers-reduced-motion`. A page with `tint` turns solid as well, and a `--gl-blur-overlay` of its own goes too. Set `--gl-color-bg-mid` to your page's ground, since the opaque surfaces are mixed over it. A page that answers the setting itself, or has to keep its glass, says so on `<html>`:
