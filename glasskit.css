@@ -2071,6 +2071,10 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
   background-repeat: no-repeat;
   background-position: right 16px center;
 }
+/* A page that opts into base-select already has the theme's chevron. */
+@media (forced-colors: none) {
+  .glass-select::picker-icon { display: none; }
+}
 /* Right to left: the chevron and the room kept for it move to the left —
    together, under :dir(), so a browser without it keeps both on the right. */
 .glass-select:dir(rtl) {
@@ -2085,8 +2089,9 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
 /* A placeholder (since 1.37.0): a first option with an empty value,
    disabled and hidden — the native pattern — is chosen while nothing is,
    and the field says it in the placeholder colour, as an input does. A
-   value that matched no option showed the first real one as chosen. */
-.glass-select:has(> option:first-child[value=""][disabled]:checked) { color: var(--gl-placeholder); }
+   value that matched no option showed the first real one as chosen.
+   The select's optional button can come before the first option. */
+.glass-select:has(> :is(option:first-child, :where(button:first-child) + option)[value=""][disabled]:checked) { color: var(--gl-placeholder); }
 /* Disabled like .glass-input. */
 .glass-select:disabled,
 .glass-textarea:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -8968,6 +8973,11 @@ svg.glass-icon--fill,
   .glass-toggle__thumb { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
   .glass-toggle__input:checked + .glass-toggle__track { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
   .glass-toggle__input:checked + .glass-toggle__track .glass-toggle__thumb { background: HighlightText; }
+  /* The theme's SVG can disappear against the system's field colour.
+     A busy select in its wrapper already has a ring in the arrow's place. */
+  .glass-select:where(:not(.glass-input-wrap > [aria-busy="true"]:enabled)) {
+    appearance: auto; background-image: none;
+  }
   /* The ring of a busy control (since 1.49.0): the colour of what it turns
      on, dimmed but for the part that leads. */
   .glass-checkbox__input[aria-busy="true"]:not(:disabled) + .glass-checkbox__box::before,
