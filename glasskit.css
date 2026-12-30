@@ -1379,6 +1379,8 @@
    GlassKit's. */
 .glass-card--nested { --gl-in-glass-shade: var(--gl-nested-shade); --gl-in-glass-white: var(--gl-nested-white); --gl-in-glass-shadow: var(--gl-nested-shadow); }
 
+.glass-card--overflow-visible { overflow: visible; }
+
 .glass-card--glow::before {
   content: '';
   position: absolute; top: 0; left: 10%; right: 10%; height: 1px;

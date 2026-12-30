@@ -203,6 +203,7 @@ Download the files directly from the [GitHub Release](https://github.com/JUNGHER
 | **Title** | `.glass-title` | Page title with text shadow |
 | **Card** | `.glass-card` | Glass container for content; the controls on it take values that read on glass, deeper ones on glass on glass (`--nested`) |
 | **Card (Glow)** | `.glass-card--glow` | Card with light-to-milky gradient |
+| **Card (Overflow visible)** | `.glass-card--overflow-visible` | Let focus rings and inline menus extend beyond a glow card. This also lets artwork spill past rounded corners. Ancestor clipping and stacking order still apply. |
 | **Badge** | `.glass-badge` | Tags, labels & filter chips; `--md` for 36px choice chips with a 44px tap target; `--tone` for a colour of the page's own |
 | **Avatar** | `.glass-avatar` | Glass circle (sm/md/lg) |
 | **Status** | `.glass-status` | Notice card with icon; tones info, success, warning and error, a small one-line hint with an action |
