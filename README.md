@@ -248,7 +248,7 @@ Download the files directly from the [GitHub Release](https://github.com/JUNGHER
 | **Checkbox** | `.glass-checkbox` | Animated checkmark; a dash for mixed; inherited and denied for a matrix of rights; a plate on a picture |
 | **Radio** | `.glass-radio` | Animated dot; a plate on a picture |
 | **Range Slider** | `.glass-range` | Slider with gradient thumb |
-| **Progress Bar** | `.glass-progress` | Progress bar with shimmer; warning and neutral tones, a tinted track, a run without a figure |
+| **Progress Bar** | `.glass-progress` | Progress bar with shimmer; warning and neutral tones, a tinted track, a run without a figure. Forced colours use the system highlight for the fill. |
 | **Date strip** | `.glass-date-strip` | Scrolling row of day chips with tone dots |
 | **Calendar** | `.glass-calendar` | One month of day buttons, up to three dots each; a span of days and preset chips |
 | **Image picker** | `.glass-image-picker` | Preview plate, label, hint and actions for choosing one image; a frame while a file is dragged over it |

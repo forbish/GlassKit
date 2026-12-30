@@ -1632,7 +1632,7 @@ Progress bar with optional shimmer effect.
 
 | Class | Description |
 |---|---|
-| `.glass-progress` | Base container |
+| `.glass-progress` | Base container. In forced colours the fill uses the system highlight. |
 | `.glass-progress--sm` | Narrow track (4px) |
 | `.glass-progress--lg` | Wide track (12px) |
 | `.glass-progress--success` | Green bar |
