@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<title>Input focus inside a clipped wrapper</title>
+<link rel="stylesheet" href="../glasskit.css">
+<style>
+  div { overflow: hidden; width: 16rem; }
+  div input { width: 100%; --gl-input-focus-width: 3px; }
+</style>
+<div><input class="glass-input" type="number" aria-label="Amount"></div>
+<div><input class="glass-input" aria-label="Name"></div>
+<input class="glass-input" aria-label="Default">
+<div><input class="glass-input glass-input--error" aria-label="Error" aria-invalid="true"></div>
+<output></output>
+<script>
+  const inputs = document.querySelectorAll('input');
+  const forced = matchMedia('(forced-colors: active)').matches;
+  const passed = [...inputs].every((input, i) => {
+    input.focus();
+    const s = getComputedStyle(input);
+    if (forced) return s.outlineStyle !== 'none';
+    return i < 2 ? s.outlineWidth === '3px' && s.outlineOffset === '-3px' : s.outlineOffset === '0px';
+  });
+  document.querySelector('output').textContent = passed ? 'Pass' : 'Fail';
+</script>
+</html>
