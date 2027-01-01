@@ -2371,6 +2371,7 @@ during development. Version 1.3 is the first public open-source release.
 
 ### Fixed
 
+- The decorative highlight on a glow card no longer intercepts clicks on controls along the top edge.
 - Progress bars retain a visible fill in forced colours when the browser removes gradients.
 - Fixed children stay relative to the viewport on solid, tint and reduced-transparency surfaces, including swipe actions. Contained sheets stay anchored to their split panes.
 - **Fixed the select arrow in forced colours.** The browser draws it when the system sets the field colour. The theme's chevron could disappear on a field of the same colour.
