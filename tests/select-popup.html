@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optional single-select popup</title>
+<link rel="stylesheet" href="../glasskit.css">
+<style>
+  main { display: grid; gap: 16px; padding: 12px; grid-template-columns: minmax(0, 1fr); }
+  label { min-width: 0; }
+</style>
+<body class="glass-bg">
+<main>
+  <label>Choose a city
+    <select id="city" class="glass-select glass-select--popup">
+      <option hidden disabled value="">Choose a city</option>
+      <optgroup label="Cities">
+        <option selected>London</option>
+        <option disabled>Paris</option>
+        <option>Berlin</option>
+      </optgroup>
+    </select>
+  </label>
+  <button id="theme" class="glass-btn" type="button">Switch theme</button>
+  <button id="direction" class="glass-btn" type="button">Switch direction</button>
+  <p>Open the city list with the keyboard. Escape should keep London. Open again,
+    move past disabled Paris and confirm Berlin. Look for one arrow, a visible focus
+    indicator and a checkmark at the end of the selected row. Without support the
+    browser should show its usual picker. The next three controls should be unchanged.</p>
+  <label>Plain <select id="plain" class="glass-select"><option>London</option></select></label>
+  <label>Size <select id="sized" class="glass-select glass-select--popup" size="1"><option>London</option></select></label>
+  <label>Multiple <select id="many" class="glass-select glass-select--popup" multiple><option>London</option><option>Berlin</option></select></label>
+  <label>Long list <select id="long" class="glass-select glass-select--popup"></select></label>
+  <output id="result"></output>
+</main>
+<script>
+  const root = document.documentElement;
+  document.querySelector('#theme').onclick = () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  };
+  document.querySelector('#direction').onclick = () => {
+    root.dir = root.dir === 'rtl' ? 'ltr' : 'rtl';
+  };
+  const list = document.querySelector('#long');
+  for (let i = 1; i <= 100; i++) list.add(new Option('Item ' + i));
+  list.add(new Option('Long'.repeat(50)));
+  const supported = CSS.supports('(appearance: base-select) and selector(select::picker(select))');
+  const colours = matchMedia('(forced-colors: none)');
+  function check() {
+    const appearance = id => getComputedStyle(document.getElementById(id)).appearance;
+    const plain = appearance('plain');
+    const expected = supported && colours.matches ? 'base-select' : plain;
+    const pass = ['city', 'long'].every(id => appearance(id) === expected)
+      && ['sized', 'many'].every(id => appearance(id) === plain)
+      && plain !== 'base-select';
+    document.querySelector('#result').textContent = pass ? 'Pass — ' + expected : 'Fail — check opt-in scope';
+  }
+  colours.addEventListener('change', check);
+  check();
+</script>
+</body>
+</html>

@@ -1455,6 +1455,7 @@ Dropdown with glass styling and custom chevron.
 | Class | Description |
 |---|---|
 | `.glass-select` | Styled dropdown |
+| `.glass-select--popup` | Optional on a single `select.glass-select` without `size`. Styles the popup, selected row and trailing checkmark. Keep the native options and keyboard handling. Unsupported browsers and forced colours keep the system picker. |
 
 The chevron is the token `--gl-select-chevron` — an SVG `url(…)` in each theme's muted text colour (since 1.20.0; before, it stayed white in the light theme). Override it with your own `url(…)`. Right to left, chevron and padding move to the left.
 
