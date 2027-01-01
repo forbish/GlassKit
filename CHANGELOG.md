@@ -2364,6 +2364,10 @@ during development. Version 1.3 is the first public open-source release.
 
 ## [Unreleased]
 
+### Fixed
+
+- The decorative highlight on a glow card no longer intercepts clicks on controls along the top edge.
+
 > Planned additions for future versions:
 
 - [ ] Additional themes (Purple, Midnight, Sand)
