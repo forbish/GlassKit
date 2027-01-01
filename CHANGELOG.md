@@ -2364,6 +2364,10 @@ during development. Version 1.3 is the first public open-source release.
 
 ## [Unreleased]
 
+### Added
+
+- Single dropdowns can opt into a bounded, scrollable native popup with `.glass-select--popup`. The browser keeps keyboard navigation and selection.
+
 > Planned additions for future versions:
 
 - [ ] Additional themes (Purple, Midnight, Sand)

@@ -256,6 +256,7 @@ The page then reaches from edge to edge. An app shell of `height: 100dvh` or `10
 | **Input** | `.glass-input` | Text field with glass background; a link at the end of the label row with `.glass-input-group--label-end`; buttons of the field to show a password and copy a secret |
 | **Textarea** | `.glass-textarea` | Multi-line input; actions inside, at its bottom end corner; a reference above the text |
 | **Select** | `.glass-select` | Dropdown with custom chevron |
+| **Select popup** | `.glass-select--popup` | Add to a single `.glass-select` without `size` to style the native list in supporting browsers |
 | **Search** | `.glass-search` | Input with search icon |
 | **Toggle** | `.glass-toggle` | iOS-style switch |
 | **Checkbox** | `.glass-checkbox` | Animated checkmark; a dash for mixed; inherited and denied for a matrix of rights; a plate on a picture |
