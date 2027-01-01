@@ -1857,16 +1857,6 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
   box-shadow: var(--gl-shadow-focus), var(--gl-inset-medium), var(--gl-in-glass-shadow, var(--gl-pane-edge, 0 0 transparent));
 }
 
-/* An outer shadow can disappear inside a clipped wrapper. Keep an optional
-   inner ring stationary while the field changes its background. */
-@media (forced-colors: none) {
-  .glass-input:focus:not(.glass-input--error, [aria-invalid="true"]) {
-    outline: var(--gl-input-focus-width, 0px) solid var(--gl-focus-ring);
-    outline-offset: calc(-1 * var(--gl-input-focus-width, 0px));
-    transition-property: background-color, color;
-  }
-}
-
 .glass-input:disabled { opacity: 0.4; cursor: not-allowed; }
 .glass-input--error { border-color: var(--gl-color-error); }
 /* Solid, as the ring of a field without an error (since 1.40.0). Mixed with

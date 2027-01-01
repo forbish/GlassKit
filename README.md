@@ -254,7 +254,7 @@ The page then reaches from edge to edge. An app shell of `height: 100dvh` or `10
 
 | Component | Class | Description |
 |---|---|---|
-| **Input** | `.glass-input` | Text field with glass background; a link at the end of the label row with `.glass-input-group--label-end`; buttons of the field to show a password and copy a secret. In clipped wrappers set `--gl-input-focus-width: 2px` to draw a ring inside the field using `--gl-focus-ring`. |
+| **Input** | `.glass-input` | Text field with glass background; a link at the end of the label row with `.glass-input-group--label-end`; buttons of the field to show a password and copy a secret |
 | **Textarea** | `.glass-textarea` | Multi-line input; actions inside, at its bottom end corner; a reference above the text |
 | **Select popup** | `.glass-select--popup` | Add to a single `.glass-select` without `size` to style the native list in supporting browsers |
 | **Select** | `.glass-select` | Native dropdown with placeholder support even after a leading button, one chevron even with `base-select` and the browser's arrow in forced colours |
