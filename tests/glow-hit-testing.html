@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glow card hit testing</title>
+<link rel="stylesheet" href="../glasskit.css">
+<style>
+  .glass-card { width: 240px; margin: 24px; }
+  button { position: absolute; inset: 0; background: transparent; color: inherit; border: none; }
+</style>
+<body class="glass-bg">
+<div class="glass-card glass-card--glow">
+  <button type="button">Click along the top edge</button>
+</div>
+<output></output>
+<script>
+  const card = document.querySelector('.glass-card');
+  const button = card.querySelector('button');
+  const result = document.querySelector('output');
+  const box = card.getBoundingClientRect();
+  const target = document.elementFromPoint(box.left + box.width / 2, box.top + card.clientTop + 0.5);
+  result.textContent = target === button ? 'Pass' : 'Fail — the glow intercepted the pointer';
+  button.onclick = () => { result.textContent = 'Button clicked'; };
+</script>
+</body>
+</html>

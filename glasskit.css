@@ -1400,6 +1400,7 @@
 
 .glass-card--glow::before {
   content: '';
+  pointer-events: none;
   position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
   background: var(--gl-gloss-card);
   z-index: 1;
@@ -2114,6 +2115,64 @@ a.glass-btn { display: inline-flex; text-decoration: none; }
 /* Disabled like .glass-input. */
 .glass-select:disabled,
 .glass-textarea:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Opt in only single-line dropdowns. Keep the system picker in forced colours. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  @media (forced-colors: none) {
+    select.glass-select--popup:where(.glass-select:not([multiple], [size])),
+    select.glass-select--popup:where(.glass-select:not([multiple], [size]))::picker(select) {
+      appearance: base-select;
+    }
+    /* The field already draws its own chevron. */
+    select.glass-select--popup:where(.glass-select:not([multiple], [size]))::picker-icon { display: none; }
+    select.glass-select--popup:where(.glass-select:not([multiple], [size]))::picker(select) {
+      box-sizing: border-box;
+      margin-block: 6px;
+      min-inline-size: min(240px, 90vw);
+      max-inline-size: 90vw;
+      max-block-size: min(420px, 55dvh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      position-try-order: most-block-size;
+      padding: 5px;
+      border: 1px solid var(--gl-border-medium);
+      border-radius: var(--gl-radius-input);
+      background: var(--gl-color-bg-mid);
+      color: var(--gl-color-text);
+      box-shadow: var(--gl-shadow-card);
+      font: inherit;
+    }
+    select.glass-select--popup:where(.glass-select:not([multiple], [size])) option:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 10px;
+      border-radius: 10px;
+      background: transparent;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    select.glass-select--popup:where(.glass-select:not([multiple], [size])) option:checked {
+      background: color-mix(in srgb, var(--gl-color-primary) 13%, transparent);
+    }
+    select.glass-select--popup:where(.glass-select:not([multiple], [size])) option:enabled:hover {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+    select.glass-select--popup:where(.glass-select:not([multiple], [size])) option:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
+    }
+    select.glass-select--popup:where(.glass-select:not([multiple], [size])) option:disabled {
+      color: var(--gl-color-text-muted);
+      cursor: not-allowed;
+    }
+    select.glass-select--popup:where(.glass-select:not([multiple], [size])) option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+    }
+  }
+}
 
 
 /* ============================================================
